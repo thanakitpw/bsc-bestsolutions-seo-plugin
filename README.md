@@ -18,11 +18,12 @@ setup → audit → research → plan → writer → image-prompt → (ใส่
 | seo-blog-image-prompt | คิด prompt cover/OG/in-article + alt ไทย → prompts.md |
 | seo-blog-publisher | gate (block) → upload รูป Storage → upsert Supabase |
 | seo-blog-fb-post | แคปชั่น FB teaser + ลิงก์อ่านต่อ → fb.md |
+| seo-blog-cta-refresh | อัปเดต CTA + funnel_stage + primary_pillar link ของบทความเก่า |
 
 ผู้ใช้วางไฟล์รูป (`cover.png`/`og.png`/`01.png`..) ลงโฟลเดอร์บทความเอง ระหว่าง image-prompt → publisher
 
 ## shared/scripts
-`seo-gate.mjs` (pure runGate + CLI) · `publish.mjs` (service-role upsert + Storage upload) · `dataforseo.mjs` · `audit.mjs` (reuse runGate) · `psi.mjs` · `lib/{config,md,slugify,http,env-check,next-num,storage-check}.mjs`
+`seo-gate.mjs` (pure runGate + CLI) · `publish.mjs` (service-role upsert + Storage upload) · `dataforseo.mjs` · `audit.mjs` (funnelCoverage + pillarAuthority) · `psi.mjs` · `lib/{config,md,slugify,http,env-check,next-num,storage-check,funnel}.mjs`
 
 ## ติดตั้งในโปรเจคอื่น
 ```
