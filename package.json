@@ -1,9 +1,9 @@
 {
-  "name": "bsc-seo-pipeline",
+  "name": "bsc-bestsolutions-seo",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Shared scripts for the bsc-seo-pipeline plugin",
+  "description": "Site-specific SEO pipeline for bestsolutions.co.th — funnel-aware, forked from bsc-seo-pipeline@1.0.0",
   "scripts": {
     "test": "node --test test/*.test.mjs"
   },

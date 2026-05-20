@@ -1,16 +1,16 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "bsc-seo-pipeline-automation",
+  "name": "bsc-bestsolutions-seo-marketplace",
   "owner": { "name": "Thanakit (Best Solutions)", "email": "agency.bestsolutions@gmail.com" },
-  "metadata": { "description": "End-to-end SEO pipeline plugin for Supabase-backed sites", "version": "0.1.17" },
+  "metadata": { "description": "Site-specific SEO pipeline for bestsolutions.co.th", "version": "0.1.0" },
   "plugins": [
     {
-      "name": "bsc-seo-pipeline",
+      "name": "bsc-bestsolutions-seo",
       "source": "./",
-      "description": "setup → audit → research → plan → write → publish SEO content to Supabase (Option A, service-role, idempotent)",
-      "version": "0.1.17",
+      "description": "Funnel-aware SEO pipeline (TOFU→BOFU) — research → plan → write → publish to Supabase. Hard-coded for bestsolutions.co.th.",
+      "version": "0.1.0",
       "category": "marketing",
-      "keywords": ["seo", "pipeline", "blog", "supabase", "dataforseo", "thai", "content"]
+      "keywords": ["seo", "pipeline", "blog", "supabase", "dataforseo", "thai", "content", "funnel"]
     }
   ]
 }

@@ -1,6 +1,9 @@
-# bsc-seo-pipeline
+# bsc-bestsolutions-seo
 
-Claude Code marketplace plugin — end-to-end SEO pipeline ที่ publish ตรงลง Supabase (Option A, service-role, idempotent). Generic/portable: ค่าทั้งหมดอยู่ใน per-project `seo-blog.config.yaml` + `.env`. (เริ่มจาก blog content pipeline — ออกแบบให้ขยายครบ SEO ในอนาคต)
+> **Site-specific fork** ของ [`bsc-seo-pipeline@1.0.0`](../bsc-seo-plugin/bsc-seo-pipeline) — customize เฉพาะเว็บ **bestsolutions.co.th**. ค่าทั้งหมด hard-code ตรง ๆ ไม่ใช่ generic plugin
+> Funnel-aware: ทุกบทความ map เข้า `tofu | mofu | bofu | implementation | shareable` + บังคับ link กลับ pillar `/services/automation`
+
+Claude Code marketplace plugin — end-to-end SEO pipeline ที่ publish ตรงลง Supabase (Option A, service-role, idempotent).
 
 ## Skills (chain)
 setup → audit → research → plan → writer → image-prompt → (ใส่รูป) → publisher → fb-post → (loop กลับ audit)
