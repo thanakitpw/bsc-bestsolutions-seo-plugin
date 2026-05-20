@@ -34,6 +34,9 @@ description: หา topic ideas สำหรับ SEO blog — DataForSEO (sear
 7. **คัด cannibalization**: ตัด topic ที่ title ใกล้ของเดิม (เทียบ similarity)
 7b. **เสนอ topic = จำนวนที่ผู้ใช้ตอบใน Step 2** (title, keyword, volume, intent, category, pillar fit, **stage**, **cta_type**, source) → ผู้ใช้เลือกตัวที่จะเขียน (เลือกได้หลายตัว). stage infer จาก modifier (ดู `references/research-tracks.md`); cta_type = `config.cta.defaults[stage]` (override ได้ถ้าผู้ใช้ระบุ)
 8. **เติม backlog**: ถ้าไม่มี `research/_backlog.md` → copy จาก `templates/keyword-backlog.md`. **append ทุก topic ที่เจอรอบนี้** (รวมที่ไม่ได้เลือก) เป็นแถว `status: backlog` พร้อม `stage` + `cta_type`; ตัวที่ผู้ใช้เลือก → มาร์คแถวนั้น `status: planned`; ที่ผู้ใช้ปัดทิ้ง → `skip` (ใช้ Edit tool, อย่าทับของเดิม — เช็ค keyword ซ้ำก่อน append)
+8b. **🆕 Log ทุก keyword ลง `tracking/keywords.jsonl`**: ทุก topic ที่เจอ (รวมที่ผู้ใช้เลือกและไม่เลือก) → pipe JSON event เข้า `node ${CLAUDE_PLUGIN_ROOT}/shared/scripts/lib/tracking.mjs` ทีละบรรทัด:
+   - topic ปกติ → `{"event":"research","keyword":"<kw>","stage":"<stage>","volume":<n>,"intent":"<i>","pillar":"<p>","source":"<dataforseo|websearch>","cta_type":"<type>"}`
+   - ผู้ใช้ปัดทิ้ง → `{"event":"skipped","keyword":"<kw>","reason":"<short>"}`
 9. **บันทึกที่เลือก**: เขียน `research/<date>-<slug>.md` (โครงใน references) เฉพาะ topic ที่เลือก
 10. ปิดท้าย `🔜 Next: run seo-blog-plan`
 
@@ -48,6 +51,7 @@ description: หา topic ideas สำหรับ SEO blog — DataForSEO (sear
 | `lib/env-check.mjs --banner` | 1 |
 | `publish.mjs --list-slugs` | 2, 6 |
 | `dataforseo.mjs ideas/volume/serp` | 3, 4 |
+| `lib/tracking.mjs` (stdin JSON) | 8b — log keyword event |
 
 ## Edge Cases
 - DataForSEO quota/credential หาย → degrade WebSearch, ระบุใน research file ว่า volume = N/A

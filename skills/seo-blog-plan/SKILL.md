@@ -33,6 +33,9 @@ description: วาง content plan รายเดือนสำหรับ S
 6b. **🆕 Funnel guardrail**: รวบ slot ที่ map แล้วเป็น JSON `{items:[{stage,...}], target: config.funnel.target_ratio}` → `node ${CLAUDE_PLUGIN_ROOT}/shared/scripts/lib/funnel.mjs` (pipe JSON เข้า stdin). อ่าน `warnings` + `hints.lowest/highest` → ถ้ามี warn = แสดงให้ผู้ใช้ + เสนอสลับ slot กับ backlog (เช่น "MOFU ขาด, BOFU เกิน — สลับ slot #3 จาก BOFU เป็น MOFU 'X vs Y' ไหม?") ผ่าน AskUserQuestion. ผู้ใช้ตอบแล้วค่อย finalize
 7. **เขียน** `plans/<YYYY-MM>-plan.md` จาก template ด้วย Write tool (เติม `funnel mix` block จากผล guardrail)
 8. **มาร์ค backlog**: แถวใน `research/_backlog.md` ที่ลง slot แล้ว → เปลี่ยน `status` เป็น `planned` (Edit tool) กันหยิบซ้ำเดือนหน้า
+8b. **🆕 Log ทุก slot ลง `tracking/keywords.jsonl`**: pipe JSON event ทีละ slot:
+   `{"event":"planned","keyword":"<kw>","slug":"<slug>","plan_month":"<YYYY-MM>","stage":"<stage>","cta_type":"<type>"}`
+   ผ่าน `node ${CLAUDE_PLUGIN_ROOT}/shared/scripts/lib/tracking.mjs`
 9. ปิดท้าย `🔜 Next: run seo-blog-writer`
 
 ## Templates
@@ -45,6 +48,7 @@ description: วาง content plan รายเดือนสำหรับ S
 |---|---|
 | `lib/env-check.mjs --banner` | 1 |
 | `lib/funnel.mjs` (stdin JSON) | 6b — ratio guardrail |
+| `lib/tracking.mjs` (stdin JSON) | 8b — log planned slot |
 
 ## Edge Cases
 - backlog < slot → เติมเท่าที่มี + เตือนให้ research เพิ่ม

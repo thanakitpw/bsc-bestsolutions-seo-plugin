@@ -23,7 +23,10 @@ setup → audit → research → plan → writer → image-prompt → (ใส่
 ผู้ใช้วางไฟล์รูป (`cover.png`/`og.png`/`01.png`..) ลงโฟลเดอร์บทความเอง ระหว่าง image-prompt → publisher
 
 ## shared/scripts
-`seo-gate.mjs` (pure runGate + CLI) · `publish.mjs` (service-role upsert + Storage upload) · `dataforseo.mjs` · `audit.mjs` (funnelCoverage + pillarAuthority) · `psi.mjs` · `lib/{config,md,slugify,http,env-check,next-num,storage-check,funnel}.mjs`
+`seo-gate.mjs` (pure runGate + CLI) · `publish.mjs` (service-role upsert + Storage upload) · `dataforseo.mjs` · `audit.mjs` (funnelCoverage + pillarAuthority) · `psi.mjs` · `lib/{config,md,slugify,http,env-check,next-num,storage-check,funnel,tracking}.mjs`
+
+## tracking
+`tracking/keywords.jsonl` — append-only log ทุก keyword event (research → planned → published). ใช้เป็น single source of truth สำหรับ funnel auto-pick + แอพ rank-tracker ในอนาคต. ดู `tracking/README.md`
 
 ## ติดตั้งในโปรเจคอื่น
 ```

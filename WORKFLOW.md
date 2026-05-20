@@ -71,7 +71,9 @@ gate จะ error ถ้าน้อยกว่า min, warn ถ้าเกิ
 **ได้อะไร:** `plans/<YYYY-MM>-plan.md` พร้อม column stage/cta ทุก slot
 
 ### Step 4: เขียน
-**คำสั่งบอก:** "เขียนบทความ blog" (จะหยิบ slot ถัดไปจาก plan ให้เอง)
+**คำสั่งบอก:** "เขียนบทความ blog"
+**🆕 Auto-pick (funnel-aware):** Claude จะดูว่า corpus ขาด stage ไหนมากสุด → เสนอ candidate 3 ตัวจาก backlog ตาม priority (pillar match → planned → volume สูง) → ถามคุณยืนยัน
+
 **ทำอะไร:**
 - โหลด voice + style-notes
 - เขียนตามมาตรฐาน SEO ไทย (H1 1 ตัว, ≥600 คำ, bullet, internal link, FAQ)
@@ -139,6 +141,27 @@ gate จะ error ถ้าน้อยกว่า min, warn ถ้าเกิ
 3. **บทความทุกตัวต้องมี link กลับ `/services/automation`** — เพื่อ push authority ไป pillar หลัก
 4. **stage มาจากคน เลือกเอง ไม่เดา** — Claude ถามทุกครั้ง
 5. **Refresh ไม่แตะ body หลัก** — แค่ frontmatter + CTA block ปลายบท
+
+---
+
+## 🆕 Tracking log
+
+ทุก keyword ที่ผ่าน pipeline → log ลง `tracking/keywords.jsonl` อัตโนมัติ (append-only):
+
+| Event | เกิดเมื่อ |
+|---|---|
+| `research` | research skill เจอ keyword (รวมที่ไม่ได้เลือก) |
+| `planned` | plan skill ลง slot |
+| `published` | publisher upsert สำเร็จ |
+| `skipped` | ผู้ใช้ปัดทิ้ง |
+
+### ดู stats
+```
+node shared/scripts/lib/tracking.mjs --stats          # นับสถานะปัจจุบัน
+node shared/scripts/lib/tracking.mjs --tail 20        # 20 event ล่าสุด
+```
+
+อนาคต: แอพ rank-tracker จะอ่านไฟล์นี้ → เช็คอันดับ Google ทุกสัปดาห์
 
 ---
 

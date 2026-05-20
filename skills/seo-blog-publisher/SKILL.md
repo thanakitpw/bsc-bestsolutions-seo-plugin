@@ -44,6 +44,8 @@ description: Publish บทความลง Supabase ตรง (service-role u
 6. **มาร์ค progress (สำคัญ — ให้ session ใหม่รู้ว่าทำถึงไหน)**: publish สำเร็จ → Edit
    - `research/_backlog.md`: แถว slug นี้ → `status: done`
    - `plans/<เดือน>-plan.md`: slot ของ slug นี้ → `status: done` (ถ้ามี plan)
+6b. **🆕 Log published event**: pipe JSON เข้า `node ${CLAUDE_PLUGIN_ROOT}/shared/scripts/lib/tracking.mjs`:
+   `{"event":"published","keyword":"<kw จาก frontmatter หรือ research>","slug":"<slug>","url":"<base_url + article_path_prefix + slug>","stage":"<funnel_stage>","cta_type":"<cta_type>","published_at":"<ISO>"}`
 7. **verify**: แนะนำเช็ค row + รูปใน Storage + บทความขึ้น sitemap/route
 8. ปิดท้าย `🔜 Next: run seo-blog-fb-post` (ทำแคปชั่นแชร์ FB) → แล้ว `seo-blog-audit` (loop รอบถัดไป)
 
@@ -53,6 +55,7 @@ description: Publish บทความลง Supabase ตรง (service-role u
 | `lib/env-check.mjs --banner` | 1 |
 | `seo-gate.mjs --block` | 2 |
 | `publish.mjs [--dry-run]` | 3, 5 |
+| `lib/tracking.mjs` (stdin JSON) | 6b — log published event |
 
 ## Edge Cases
 - `.env` ขาด → publish.mjs exit 1 บอกชื่อ var (ไม่ echo) → หยุด

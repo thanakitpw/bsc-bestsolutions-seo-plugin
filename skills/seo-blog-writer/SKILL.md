@@ -27,12 +27,17 @@ description: เขียนบทความ SEO ภาษาไทยจา�
 
 ## Workflow
 1. **Banner**
-2. **🎯 หา "บทความถัดไป" แบบ deterministic** (สำคัญ — ทำงานข้าม session ได้): ถ้าผู้ใช้ไม่ได้ระบุหัวข้อชัด ให้ไล่ลำดับนี้
-   - อ่าน `plans/<เดือนปัจจุบัน>-plan.md` → หา slot แรกที่ status ≠ `done`
-   - ข้าม slot ที่มีโฟลเดอร์ `articles/<NN>-<slug>/` อยู่แล้ว และ slug นั้น publish แล้ว (`node ${CLAUDE_PLUGIN_ROOT}/shared/scripts/publish.mjs --list-slugs`)
-   - ไม่มี plan/slot ว่าง → ดู `research/_backlog.md` แถว status `backlog` ตัวบนสุด
-   - ทั้งคู่ว่าง → หยุด ชี้ไป seo-blog-plan / seo-blog-research
-   - ได้ผู้สมัคร → **AskUserQuestion ยืนยัน** "บทความถัดไป = <X> ใช่ไหม / เลือกอื่น" (ไม่เดาเงียบ)
+2. **🎯 หา "บทความถัดไป" แบบ funnel-aware** (สำคัญ — ทำงานข้าม session ได้): ถ้าผู้ใช้ไม่ได้ระบุหัวข้อชัด ให้ทำตามลำดับ
+   - **2a. โหลด corpus + backlog**:
+     - corpus = อ่าน frontmatter ของ `articles/<NN>-<slug>/<NN>-<slug>.md` ทุกตัวที่ publish แล้ว (cross-check กับ `publish.mjs --list-slugs`) → `[{stage:funnel_stage, slug, ...}]`
+     - backlog = parse `research/_backlog.md` → `[{keyword, stage, volume, pillar, status, ...}]`
+   - **2b. คำนวณ gap**: pipe JSON `{items:<corpus>, backlog:<backlog>, target:<config.funnel.target_ratio>, topN:3, primaryPillar:<config.internal_links.primary_pillar>}` เข้า `node ${CLAUDE_PLUGIN_ROOT}/shared/scripts/lib/funnel.mjs` → ได้ `{gap, candidates[], reason}`
+   - **2c. fallback ถ้า funnel ไม่มี gap ชัด** หรือ candidates ว่าง:
+     - อ่าน `plans/<เดือนปัจจุบัน>-plan.md` → slot แรก status ≠ `done` (ที่ยังไม่มีโฟลเดอร์ articles หรือยังไม่ publish)
+     - ยังว่าง → backlog แถว status `backlog` ตัวบนสุด
+     - ทั้งคู่ว่าง → หยุด ชี้ไป seo-blog-plan / seo-blog-research
+   - **2d. AskUserQuestion ยืนยัน**: แสดง reason + candidates เป็นตัวเลือก (เช่น "Corpus ขาด BOFU — แนะนำ [1] X (vol 1200, /services/automation) / [2] Y / [3] Z / เลือก stage อื่น / เลือกเอง") — ไม่เดาเงียบ
+   - ผู้ใช้ตอบแล้ว → ใช้ keyword/topic นั้นเป็นเป้าของ Step 3+
 3. **โหลด topic + voice**: อ่าน research file / slot ที่ยืนยัน + `config.voice` + `voice/style-notes.md` (ไม่มีไฟล์ → เตือน setup; ทำต่อด้วย voice จาก config)
 4. **เติม TBD**: ถ้า config `author.name`/`image.strategy` ว่าง → AskUserQuestion → Edit config
 5. **slug**: ถ้า `slug.convention=kebab-en` → คิด **วลีอังกฤษสั้น** จากหัวข้อ (เช่น "seo tips for sme") ห้ามป้อนหัวข้อไทยตรงๆ (อักษรไทยจะถูกตัดทิ้ง); ถ้า `=thai` → ป้อนหัวข้อไทยได้. รัน `node ${CLAUDE_PLUGIN_ROOT}/shared/scripts/lib/slugify.mjs <convention> "<phrase>"` — ถ้าสคริปต์ exit 1/เตือน ให้แก้ input แล้วรันใหม่ (อย่าใช้ slug ที่ไม่ผ่าน)
@@ -59,7 +64,8 @@ description: เขียนบทความ SEO ภาษาไทยจา�
 | script | step |
 |---|---|
 | `lib/env-check.mjs --banner` | 1 |
-| `publish.mjs --list-slugs` | 2 (เช็คว่าอันไหน publish แล้ว) |
+| `publish.mjs --list-slugs` | 2a (cross-check published) |
+| `lib/funnel.mjs` (stdin JSON) | 2b — pickNextByGap |
 | `lib/slugify.mjs` | 5 |
 | `lib/next-num.mjs` | 6 |
 | `seo-gate.mjs --warn` | 9 |
