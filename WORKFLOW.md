@@ -48,12 +48,17 @@ audit  ─────▶  research  ─────▶  plan  ─────�
 
 **ได้อะไร:** `research/<วันที่>-<slug>.md` (ของที่เลือก) + `research/_backlog.md` (ทุกตัวที่เจอ)
 
-**Stage แปลว่าอะไร** (ง่ายๆ):
-- **TOFU** = "X คืออะไร" (คนเพิ่งรู้จักปัญหา)
-- **MOFU** = "X vs Y" (คนเปรียบเทียบทางเลือก)
-- **BOFU** = "X ราคา", "X review" (คนพร้อมซื้อ)
-- **Implementation** = "X template", "วิธีทำ X" (คนลงมือทำเอง)
-- **Shareable** = ข้อมูล insight/viral
+**Stage แปลว่าอะไร** (ง่ายๆ + ความยาวบทความที่เหมาะสม จาก SEO data 2026):
+
+| Stage | ตัวอย่างหัวข้อ | คำที่ควรเขียน |
+|---|---|---|
+| **TOFU** | "X คืออะไร" | 1,400–2,200 |
+| **MOFU** | "X vs Y" | 1,500–2,400 |
+| **BOFU** | "X ราคา", "X review" | 800–1,600 (สั้นได้ — คน intent สูง) |
+| **Implementation** | "X template", "วิธีทำ" | 1,800–2,800 |
+| **Shareable** | insight/data viral | 600–1,400 |
+
+gate จะ error ถ้าน้อยกว่า min, warn ถ้าเกิน max
 
 ### Step 3: วาง plan รายเดือน
 **คำสั่งบอก:** "วาง plan blog เดือนนี้"

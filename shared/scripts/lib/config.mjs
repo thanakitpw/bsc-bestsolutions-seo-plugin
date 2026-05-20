@@ -69,6 +69,11 @@ const schema = z.object({
     seo_description_min: z.number().int().default(70),
     seo_description_max: z.number().int().default(160),
     word_count_min: z.number().int().default(600),
+    word_count_max: z.number().int().default(0),  // 0 = ไม่ตรวจ max (default)
+    by_stage: z.record(z.string(), z.object({
+      min: z.number().int(),
+      max: z.number().int(),
+    })).default({}),
   }).default({}),
   cadence: z.object({
     mode: z.enum(['monthly', 'weekly', 'daily']).default('monthly'),

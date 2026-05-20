@@ -177,3 +177,52 @@ test('warn: funnel_stage value not in allowed list', () => {
   const r = runGate({ frontmatter: { ...goodFm, funnel_stage: 'unknown' }, body, config: funnelCfg() });
   assert.ok(r.warnings.some((w) => w.includes('funnel_stage') && w.includes('"unknown"')));
 });
+
+// ---- per-stage word count ----
+
+const stageWcCfg = (over = {}) => cfg({
+  seo_limits: {
+    seo_title_max: 43, seo_description_min: 70, seo_description_max: 160,
+    word_count_min: 1500, word_count_max: 2500,
+    by_stage: {
+      tofu: { min: 1400, max: 2200 },
+      bofu: { min: 800, max: 1600 },
+    },
+  },
+  internal_links: { pillars: ['/services/seo'], min_total: 2, min_pillar: 1 },
+  ...over,
+});
+
+test('per-stage wc: BOFU 1000 words → pass (default 1500 would fail)', () => {
+  // 1000 คำ — ต่ำกว่า default 1500 แต่ผ่าน BOFU min 800
+  const body = '# หัว\n[a](/services/seo) [b](/contact) ' + 'คำ '.repeat(1000) + '\n- ข้อ 1';
+  const r = runGate({ frontmatter: { ...goodFm, funnel_stage: 'bofu' }, body, config: stageWcCfg() });
+  assert.ok(!r.errors.some((e) => e.includes('word count')), JSON.stringify(r.errors));
+});
+
+test('per-stage wc: TOFU 1000 words → error (TOFU min 1400)', () => {
+  const body = '# หัว\n[a](/services/seo) [b](/contact) ' + 'คำ '.repeat(1000);
+  const r = runGate({ frontmatter: { ...goodFm, funnel_stage: 'tofu' }, body, config: stageWcCfg() });
+  assert.ok(r.errors.some((e) => e.includes('word count') && e.includes('tofu')));
+});
+
+test('per-stage wc: no funnel_stage → fall back to default min', () => {
+  const body = '# หัว\n[a](/services/seo) [b](/contact) ' + 'คำ '.repeat(1000);
+  const r = runGate({ frontmatter: goodFm, body, config: stageWcCfg() });
+  assert.ok(r.errors.some((e) => e.includes('word count') && e.includes('1500')));
+});
+
+test('per-stage wc: exceed max → warn (not error)', () => {
+  const body = '# หัว\n[a](/services/seo) [b](/contact) ' + 'คำ '.repeat(1700) + '\n- ข้อ 1';
+  // BOFU max 1600 — 1700 > 1600
+  const r = runGate({ frontmatter: { ...goodFm, funnel_stage: 'bofu' }, body, config: stageWcCfg() });
+  assert.ok(r.warnings.some((w) => w.includes('word count') && w.includes('bloat')));
+  assert.ok(!r.errors.some((e) => e.includes('word count')));
+});
+
+test('per-stage wc: stage without entry in by_stage → fall back to default', () => {
+  // shareable ไม่อยู่ใน by_stage ของ stageWcCfg → ใช้ default 1500
+  const body = '# หัว\n[a](/services/seo) [b](/contact) ' + 'คำ '.repeat(1000);
+  const r = runGate({ frontmatter: { ...goodFm, funnel_stage: 'shareable' }, body, config: stageWcCfg() });
+  assert.ok(r.errors.some((e) => e.includes('1500')));
+});

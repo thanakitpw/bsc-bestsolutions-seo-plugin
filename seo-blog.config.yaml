@@ -71,7 +71,14 @@ seo_limits:
   seo_title_max: 43
   seo_description_min: 70
   seo_description_max: 160
-  word_count_min: 600
+  word_count_min: 1500              # default (ใช้เมื่อไม่มี funnel_stage)
+  word_count_max: 2500              # default (warn ถ้าเกิน — pillar/ultimate ยาวได้)
+  by_stage:                         # override per stage (ตัวเลขจาก SEO research 2026)
+    tofu:           { min: 1400, max: 2200 }
+    mofu:           { min: 1500, max: 2400 }
+    bofu:           { min: 800,  max: 1600 }   # BOFU conversion สูง — ไม่ต้องยัด
+    implementation: { min: 1800, max: 2800 }   # step-by-step ลึก
+    shareable:      { min: 600,  max: 1400 }   # สั้น viral
 
 cadence:
   mode: "monthly"

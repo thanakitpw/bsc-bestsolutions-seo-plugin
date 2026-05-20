@@ -23,6 +23,7 @@ description: เขียนบทความ SEO ภาษาไทยจา�
 - internal link ต้อง resolve จริง (path มีอยู่) ≥2 และ ≥1 pillar
 - 🆕 **funnel-aware**: ทุกบทความต้องมี `funnel_stage` + `cta_type` ใน frontmatter (มาจาก research file/backlog) — render CTA block ปลายบทตาม stage (ดู `references/cta-blocks.md`)
 - 🆕 **primary pillar link**: บังคับ ≥1 link ไป `config.internal_links.primary_pillar` (= `/services/automation`) — gate จะ warn ถ้าไม่มี
+- 🆕 **per-stage word count**: ความยาวเป้าหมายขึ้นกับ `funnel_stage` (TOFU 1400-2200, MOFU 1500-2400, BOFU 800-1600, Impl 1800-2800, Share 600-1400). gate error ถ้า < min, warn ถ้า > max — อย่ายัดยาวเกิน เน้น specific
 
 ## Workflow
 1. **Banner**

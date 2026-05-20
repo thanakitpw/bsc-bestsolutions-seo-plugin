@@ -83,9 +83,19 @@ export function runGate({ frontmatter = {}, body = '', config, existingSlugs = [
     }
   }
 
-  // word count (Thai)
+  // word count (Thai) — stage-aware ถ้ามี by_stage + frontmatter.funnel_stage
   const wc = wordCount(body);
-  if (wc < L.word_count_min) errors.push(`word count: ~${wc} คำ < ${L.word_count_min} (thin)`);
+  const stageBound = (fm.funnel_stage && L.by_stage && L.by_stage[fm.funnel_stage]) || null;
+  const wcMin = stageBound?.min ?? L.word_count_min;
+  const wcMax = stageBound?.max ?? L.word_count_max;
+  if (wc < wcMin) {
+    const ctx = stageBound ? ` (stage ${fm.funnel_stage})` : '';
+    errors.push(`word count: ~${wc} คำ < ${wcMin}${ctx} (thin)`);
+  }
+  if (wcMax > 0 && wc > wcMax) {
+    const ctx = stageBound ? ` (stage ${fm.funnel_stage})` : '';
+    warnings.push(`word count: ~${wc} คำ > ${wcMax}${ctx} (อาจ bloat — เน้น specific ดีกว่ายาว)`);
+  }
 
   // category whitelist
   const wl = config.taxonomy.whitelist || [];
