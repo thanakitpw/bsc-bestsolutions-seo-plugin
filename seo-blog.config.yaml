@@ -1,0 +1,85 @@
+# seo-blog.config.yaml — per-project config (commit ได้, ไม่มี secret)
+# secret ทั้งหมดอยู่ใน .env (gitignored). ${VAR} จะถูก resolve จาก .env
+
+site:
+  base_url: "https://www.bestsolutionscorp.com"
+  article_path_prefix: "/blog/"
+
+supabase:
+  url: "${SUPABASE_URL}"
+  project_ref: "dhftyjnzqkyocfhtmjet"
+  table: "articles"
+
+slug:
+  convention: "kebab-en"       # kebab-en keyword (อังกฤษล้วน คั่น -)
+
+author:
+  name: "Best Solutions"
+
+image:
+  strategy: "none"             # prompt-only: gen แค่ prompts.md, ไม่ publish รูป
+  og_image_base_url: ""
+  in_article_max: 2
+  storage_bucket: "blog-covers"
+  brand:                       # CI ดึงจาก bestsolutionscorp.com — ฉีดเข้าทุก image prompt
+    primary: "#FF5A1F"         # ส้มสด (signature accent หลัก)
+    secondary: "#161616"       # near-black (ตัวหนังสือ/คอนทราสต์)
+    accent: "#F5F3EE"          # ครีม off-white (พื้นหลัง brand)
+    palette_extra: ["#E84F1A", "#FFB347", "#FFE4CC", "#1E40AF"]  # ส้มเข้ม/พีช/พีชอ่อน/น้ำเงินรอง (ใช้น้อย)
+    style: "modern warm-professional, premium minimal, soft natural lighting, generous negative space, warm cream background, bold orange accent, subtle radial orange-to-peach gradient glow, clean editorial illustration or refined realistic photography, business-for-Thai-SME tone"
+    avoid: "no text in image, no logos, no stock cliché (handshakes, thumbs up, suited people pointing at charts), no cluttered busy composition, no garish neon, no cold corporate blue dominance, no AI-glitch artifacts, no childish flat clip-art"
+    font: "LINE Seed Sans Thai"   # ใช้เฉพาะ asset ที่มี text (ปกติ prompt = no text)
+  sizes: {}                    # ว่าง = skill ดึงขนาด OG จริงจากเว็บ (img-size.mjs)
+
+taxonomy:
+  whitelist: ["SEO", "Digital Marketing", "Paid Ads", "Web Design", "Social Media", "Automation", "AI"]
+
+internal_links:
+  pillars: ["/services/seo", "/services/paid-ads", "/services/web-design", "/services/social-media", "/services/automation", "/services/production", "/contact"]
+  min_total: 2
+  min_pillar: 1
+
+seo_limits:
+  seo_title_max: 43
+  seo_description_min: 70
+  seo_description_max: 160
+  word_count_min: 600
+
+cadence:
+  mode: "monthly"
+  count: 30                     # 30 บทความ/เดือน (~วันละ 1) — ช่วงแรกลด 15-20 ได้
+
+research:
+  keywords_per_round: 5        # ใช้เป็น "ต่อหมวด" ตอนรัน research แบบเจาะหมวด
+
+dataforseo:
+  location_code: 2764          # 2764 = Thailand
+  language_code: "th"
+  enabled: true                # มี key ใน .env (ผู้ใช้เติม DATAFORSEO_*)
+
+audit:
+  check_cwv: true              # มี PSI_API_KEY ใน .env (ผู้ใช้เติม)
+  cwv_strategy: "mobile"
+  crawl_max: 50
+
+social:
+  channels:
+    messenger: "m.me/bestsolutionsagency"
+    line: "@bestsolutionscorp"
+    phone: "095-385-4906"
+
+voice:
+  audience: "เจ้าของธุรกิจ/SME ไทย ที่อยากโตด้วยการตลาดออนไลน์ แต่ไม่ได้สาย tech"
+  formality: "neutral"
+  person: "ผู้เขียน"            # แทนตัวเอง = "ผู้เขียน" (ไม่ใช่ "เรา")
+  preferred_words: ["ลูกค้า", "ผลลัพธ์จริง", "ธุรกิจ", "วัดผลได้", "เจ้าของธุรกิจ"]
+  banned_words: ["อาทิตย์", "555", "ปัง", "เฟร่อ", "จัดเต็ม"]   # "คุณ" ห้ามแทนคนอ่าน — คุมใน style-notes (ไม่ใส่ banned: substring จะชน "คุณภาพ")
+  sample: "ผู้เขียนโฟกัสที่ผลลัพธ์จริงของธุรกิจ ไม่ใช่แค่ตัวเลขสวยๆ บนรายงาน — ทุกแคมเปญต้องวัดผลได้และต่อยอดได้จริง"
+  style_notes_path: "voice/style-notes.md"
+
+gsc:
+  property: ""                 # phase หลัง
+
+cannibalization:
+  enabled: true
+  title_similarity_threshold: 0.85
