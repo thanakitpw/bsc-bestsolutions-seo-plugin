@@ -21,6 +21,8 @@ description: เขียนบทความ SEO ภาษาไทยจา�
 - humanize ไทย: ห้ามอ้างงานวิจัยลอยๆ, เลี่ยงสำนวน AI ซ้ำ, ไม่ใช้ "อาทิตย์"(ใช้ "สัปดาห์"), ไม่ "555"
 - gate เป็น `--warn` ที่นี่ (ไม่ block) — แก้จน clean ก่อนส่งต่อ
 - internal link ต้อง resolve จริง (path มีอยู่) ≥2 และ ≥1 pillar
+- 🆕 **funnel-aware**: ทุกบทความต้องมี `funnel_stage` + `cta_type` ใน frontmatter (มาจาก research file/backlog) — render CTA block ปลายบทตาม stage (ดู `references/cta-blocks.md`)
+- 🆕 **primary pillar link**: บังคับ ≥1 link ไป `config.internal_links.primary_pillar` (= `/services/automation`) — gate จะ warn ถ้าไม่มี
 
 ## Workflow
 1. **Banner**
@@ -35,9 +37,10 @@ description: เขียนบทความ SEO ภาษาไทยจา�
 5. **slug**: ถ้า `slug.convention=kebab-en` → คิด **วลีอังกฤษสั้น** จากหัวข้อ (เช่น "seo tips for sme") ห้ามป้อนหัวข้อไทยตรงๆ (อักษรไทยจะถูกตัดทิ้ง); ถ้า `=thai` → ป้อนหัวข้อไทยได้. รัน `node ${CLAUDE_PLUGIN_ROOT}/shared/scripts/lib/slugify.mjs <convention> "<phrase>"` — ถ้าสคริปต์ exit 1/เตือน ให้แก้ input แล้วรันใหม่ (อย่าใช้ slug ที่ไม่ผ่าน)
 6. **เลขลำดับ**: `node ${CLAUDE_PLUGIN_ROOT}/shared/scripts/lib/next-num.mjs` → ได้ `NN` (เช่น `03`) — โฟลเดอร์บทความ = `articles/<NN>-<slug>/`
 7. **เขียน frontmatter + body** จาก `templates/article.md`:
-   - frontmatter: slug, title_th, excerpt_th, category(whitelist), tags, author_name, seo_title(≤max), seo_description(min–max), status: draft
+   - frontmatter: slug, title_th, excerpt_th, category(whitelist), tags, author_name, seo_title(≤max), seo_description(min–max), status: draft, **funnel_stage** (จาก research), **cta_type** (default = `config.cta.defaults[stage]`), **pillar_primary** (เช่น `/services/automation`)
    - **ไม่ต้องใส่ cover_image/og_image** — publisher จะ set จากไฟล์รูปในโฟลเดอร์
-   - body: เขียนตาม **`references/structure-th.md`** (มาตรฐาน SEO ไทย) — บังคับ: 1×H1, keyword ใน ~100 คำแรก, H2/H3 เป็นชั้น, **มี bullet/numbered list ≥1 ชุด**, **ห้าม markdown table (ใช้ H3+bullet เทียบแทน — เว็บ render table ไม่ได้)**, **เน้นด้วย `**bold**` เฉพาะคำสำคัญพอประมาณ + callout ใช้ `>`/💡 ; ห้าม ==hl==/<mark>/HTML/สี/ตัวบาง (ดู structure-th.md §2b)**, **แตกย่อหน้าจริงตามจังหวะใน structure-th.md §0 — 1 แนวคิด/ย่อหน้า สั้น 1–3 ประโยค คั่นบรรทัดว่างทุกย่อหน้า**, ตอบ PAA เป็น FAQ, internal link ≥2 แนะนำ 4–5 (≥1 pillar), humanize. รูป in-article `![alt](01.png)` (placeholder ได้)
+   - body: เขียนตาม **`references/structure-th.md`** (มาตรฐาน SEO ไทย) — บังคับ: 1×H1, keyword ใน ~100 คำแรก, H2/H3 เป็นชั้น, **มี bullet/numbered list ≥1 ชุด**, **ห้าม markdown table (ใช้ H3+bullet เทียบแทน — เว็บ render table ไม่ได้)**, **เน้นด้วย `**bold**` เฉพาะคำสำคัญพอประมาณ + callout ใช้ `>`/💡 ; ห้าม ==hl==/<mark>/HTML/สี/ตัวบาง (ดู structure-th.md §2b)**, **แตกย่อหน้าจริงตามจังหวะใน structure-th.md §0 — 1 แนวคิด/ย่อหน้า สั้น 1–3 ประโยค คั่นบรรทัดว่างทุกย่อหน้า**, ตอบ PAA เป็น FAQ, internal link ≥2 แนะนำ 4–5 (≥1 pillar **และ ≥1 ไป primary_pillar**), humanize. รูป in-article `![alt](01.png)` (placeholder ได้)
+   - **CTA block ปลายบท**: เลือกตาม `cta_type` จาก `references/cta-blocks.md` แล้ว replace `{{PRIMARY_PILLAR}}` / `{{channels.*}}` / `{{lead_magnet.*}}` ด้วยค่าจริงจาก config
 8. **save** `articles/<NN>-<slug>/<NN>-<slug>.md` ด้วย Write tool (1 โฟลเดอร์ = 1 บทความ ผู้ใช้จะเอารูปมาวางที่นี่)
 9. **pre-gate**: `node ${CLAUDE_PLUGIN_ROOT}/shared/scripts/seo-gate.mjs articles/<NN>-<slug>/<NN>-<slug>.md --warn`
 10. **loop แก้** จน error = 0 (warning โดยเฉพาะ `voice:` พิจารณาแก้)
@@ -47,7 +50,9 @@ description: เขียนบทความ SEO ภาษาไทยจา�
 ## Templates
 | file | ใช้ที่ |
 |---|---|
-| `templates/article.md` | Step 5 |
+| `templates/article.md` | Step 7 (frontmatter + body skeleton) |
+| `references/cta-blocks.md` | Step 7 (CTA block per stage) |
+| `references/structure-th.md` | Step 7 (body structure) |
 
 ## Scripts
 | script | step |

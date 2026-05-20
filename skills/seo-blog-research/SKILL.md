@@ -21,6 +21,8 @@ description: หา topic ideas สำหรับ SEO blog — DataForSEO (sear
 - อ้าง cannibalization findings จาก audit report + `publish.mjs --list-slugs`
 - เสนอ topic แล้วให้ผู้ใช้เลือกผ่าน AskUserQuestion ไม่เลือกเอง
 - ทุก topic ต้อง map เข้า `taxonomy.whitelist` + pillar อย่างน้อย 1
+- 🆕 **ทุก topic ต้อง tag `stage`** (tofu/mofu/bofu/implementation/shareable) + `cta_type` (default ตาม `config.cta.defaults[stage]`) — ห้าม save backlog/research file โดยไม่มี 2 ฟิลด์นี้
+- 🆕 **Modifier-aware expansion** — ใช้ modifier table ใน `references/research-tracks.md` ขยาย seed keyword ตาม stage (เช่น "automation" → tofu: "automation คืออะไร", bofu: "automation ราคา", impl: "automation template")
 
 ## Workflow
 1. **Banner** + เช็ค audit report ล่าสุด
@@ -30,8 +32,8 @@ description: หา topic ideas สำหรับ SEO blog — DataForSEO (sear
 5. **Track B SERP/PAA**: `dataforseo.mjs serp <kw>` เก็บ organic top + people_also_ask. degrade → WebSearch
 6. **Track C gap**: เทียบ PAA/competitor กับ corpus → หาช่องที่ยังไม่มีบทความ
 7. **คัด cannibalization**: ตัด topic ที่ title ใกล้ของเดิม (เทียบ similarity)
-7b. **เสนอ topic = จำนวนที่ผู้ใช้ตอบใน Step 2** (title, keyword, volume, intent, category, pillar fit, source) → ผู้ใช้เลือกตัวที่จะเขียน (เลือกได้หลายตัว)
-8. **เติม backlog**: ถ้าไม่มี `research/_backlog.md` → copy จาก `templates/keyword-backlog.md`. **append ทุก topic ที่เจอรอบนี้** (รวมที่ไม่ได้เลือก) เป็นแถว `status: backlog`; ตัวที่ผู้ใช้เลือก → มาร์คแถวนั้น `status: planned`; ที่ผู้ใช้ปัดทิ้ง → `skip` (ใช้ Edit tool, อย่าทับของเดิม — เช็ค keyword ซ้ำก่อน append)
+7b. **เสนอ topic = จำนวนที่ผู้ใช้ตอบใน Step 2** (title, keyword, volume, intent, category, pillar fit, **stage**, **cta_type**, source) → ผู้ใช้เลือกตัวที่จะเขียน (เลือกได้หลายตัว). stage infer จาก modifier (ดู `references/research-tracks.md`); cta_type = `config.cta.defaults[stage]` (override ได้ถ้าผู้ใช้ระบุ)
+8. **เติม backlog**: ถ้าไม่มี `research/_backlog.md` → copy จาก `templates/keyword-backlog.md`. **append ทุก topic ที่เจอรอบนี้** (รวมที่ไม่ได้เลือก) เป็นแถว `status: backlog` พร้อม `stage` + `cta_type`; ตัวที่ผู้ใช้เลือก → มาร์คแถวนั้น `status: planned`; ที่ผู้ใช้ปัดทิ้ง → `skip` (ใช้ Edit tool, อย่าทับของเดิม — เช็ค keyword ซ้ำก่อน append)
 9. **บันทึกที่เลือก**: เขียน `research/<date>-<slug>.md` (โครงใน references) เฉพาะ topic ที่เลือก
 10. ปิดท้าย `🔜 Next: run seo-blog-plan`
 

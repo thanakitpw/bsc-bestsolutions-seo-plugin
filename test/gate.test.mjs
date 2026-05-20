@@ -135,3 +135,45 @@ test('warn: "อาทิตย์" instead of สัปดาห์', () => {
   const r = runGate({ frontmatter: goodFm, body, config: cfg() });
   assert.ok(r.warnings.some((w) => w.includes('อาทิตย์')));
 });
+
+// ---- funnel-aware rules ----
+
+const funnelCfg = (over = {}) => {
+  const { internal_links: il, ...rest } = over;
+  return cfg({
+    internal_links: { pillars: ['/services/seo', '/services/automation'], min_total: 2, min_pillar: 1, primary_pillar: '/services/automation', primary_pillar_rule: 'warn', ...il },
+    funnel: { stages: ['tofu', 'mofu', 'bofu', 'implementation', 'shareable'], target_ratio: {} },
+    ...rest,
+  });
+};
+
+test('warn: missing primary_pillar link (rule=warn)', () => {
+  // body มี /services/seo + /contact แต่ไม่มี /services/automation
+  const r = runGate({ frontmatter: goodFm, body: goodBody, config: funnelCfg() });
+  assert.ok(r.warnings.some((w) => w.includes('primary pillar')));
+  assert.deepEqual(r.errors, []);
+});
+
+test('block: missing primary_pillar link (rule=block)', () => {
+  const r = runGate({ frontmatter: goodFm, body: goodBody, config: funnelCfg({ internal_links: { primary_pillar_rule: 'block' } }) });
+  assert.ok(r.errors.some((e) => e.includes('primary pillar')));
+});
+
+test('accept: primary_pillar link present', () => {
+  const body = '# หัว\n[a](/services/automation) [b](/contact) ' + 'คำ '.repeat(60) + '\n- ข้อ 1';
+  const r = runGate({ frontmatter: { ...goodFm, funnel_stage: 'tofu' }, body, config: funnelCfg() });
+  assert.ok(!r.warnings.some((w) => w.includes('primary pillar')));
+  assert.ok(!r.warnings.some((w) => w.includes('funnel_stage')));
+});
+
+test('warn: missing funnel_stage', () => {
+  const body = '# หัว\n[a](/services/automation) [b](/contact) ' + 'คำ '.repeat(60);
+  const r = runGate({ frontmatter: goodFm, body, config: funnelCfg() });
+  assert.ok(r.warnings.some((w) => w.includes('funnel_stage') && w.includes('ไม่ระบุ')));
+});
+
+test('warn: funnel_stage value not in allowed list', () => {
+  const body = '# หัว\n[a](/services/automation) [b](/contact) ' + 'คำ '.repeat(60);
+  const r = runGate({ frontmatter: { ...goodFm, funnel_stage: 'unknown' }, body, config: funnelCfg() });
+  assert.ok(r.warnings.some((w) => w.includes('funnel_stage') && w.includes('"unknown"')));
+});

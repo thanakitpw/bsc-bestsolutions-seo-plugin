@@ -48,6 +48,21 @@ const schema = z.object({
     pillars: z.array(z.string()).default([]),
     min_total: z.number().int().default(2),
     min_pillar: z.number().int().default(1),
+    primary_pillar: z.string().default(''),                       // '' = ปิดกฎ
+    primary_pillar_rule: z.enum(['warn', 'block']).default('warn'),
+  }).default({}),
+  funnel: z.object({
+    stages: z.array(z.string()).default(['tofu','mofu','bofu','implementation','shareable']),
+    target_ratio: z.record(z.string(), z.number()).default({}),
+  }).default({}),
+  pillars_weight: z.record(z.string(), z.number()).default({}),
+  cta: z.object({
+    defaults: z.record(z.string(), z.string()).default({}),
+    lead_magnets: z.array(z.object({
+      slug: z.string(),
+      url: z.string(),
+      pillars: z.array(z.string()).default([]),
+    })).default([]),
   }).default({}),
   seo_limits: z.object({
     seo_title_max: z.number().int().default(43),

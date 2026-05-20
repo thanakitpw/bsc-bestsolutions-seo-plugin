@@ -38,6 +38,34 @@ internal_links:
   pillars: ["/services/seo", "/services/paid-ads", "/services/web-design", "/services/social-media", "/services/automation", "/services/production", "/contact"]
   min_total: 2
   min_pillar: 1
+  primary_pillar: "/services/automation"   # บังคับ link (warn-level) ทุกบทความ
+  primary_pillar_rule: "warn"              # warn | block
+
+funnel:
+  stages: ["tofu", "mofu", "bofu", "implementation", "shareable"]
+  target_ratio:
+    tofu: 0.20
+    mofu: 0.20
+    bofu: 0.23
+    implementation: 0.33
+    shareable: 0.03
+
+pillars_weight:
+  automation: 0.40
+  web-design: 0.25
+  ai: 0.20
+  seo: 0.07
+  social-media: 0.05
+  other: 0.03
+
+cta:
+  defaults:
+    tofu: "next_article"          # ลิงก์ไป MOFU ใน cluster เดียวกัน + (optional) lead magnet
+    mofu: "soft_contact"          # เปรียบเทียบ + แตะ contact
+    bofu: "quote_request"         # ขอใบเสนอราคา + LINE/phone
+    implementation: "lead_magnet" # ดาวน์โหลด template + workshop CTA
+    shareable: "next_article"
+  lead_magnets: []                # [{slug, url, pillars:[...]}, ...] เติมตอนพร้อม
 
 seo_limits:
   seo_title_max: 43

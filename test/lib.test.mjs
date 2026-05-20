@@ -4,6 +4,7 @@ import { slugify, isValidSlug, KEBAB_EN_RE } from '../shared/scripts/lib/slugify
 import { h1Count, headingOrderViolation, links, wordCount, similarity, headings, hasList, longestParagraphChars, paragraphCount, hasMarkdownTable, boldStats, hasUnsupportedStyling } from '../shared/scripts/lib/md.mjs';
 import { envCheck } from '../shared/scripts/lib/env-check.mjs';
 import { parseImgMeta } from '../shared/scripts/lib/img-size.mjs';
+import { tmpdir } from 'node:os';
 
 test('slugify kebab-en', () => {
   assert.equal(slugify('SEO For SME 2026!', 'kebab-en'), 'seo-for-sme-2026');
@@ -118,12 +119,18 @@ test('parseImgMeta: no dimensions → og_size null, falls back to twitter image'
 
 test('envCheck: required missing → blocking', () => {
   const save = { ...process.env };
+  const cwd = process.cwd();
   delete process.env.SUPABASE_URL;
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const r = envCheck({ dataforseo: { enabled: false }, audit: { check_cwv: false } });
-  assert.equal(r.blocking, true);
-  assert.ok(r.missingRequired.some((m) => m.tool === 'supabase'));
-  process.env = save;
+  process.chdir(tmpdir());  // หนีจาก .env จริงในโปรเจค
+  try {
+    const r = envCheck({ dataforseo: { enabled: false }, audit: { check_cwv: false } });
+    assert.equal(r.blocking, true);
+    assert.ok(r.missingRequired.some((m) => m.tool === 'supabase'));
+  } finally {
+    process.chdir(cwd);
+    process.env = save;
+  }
 });
 
 test('envCheck: opt-out not flagged as missing', () => {

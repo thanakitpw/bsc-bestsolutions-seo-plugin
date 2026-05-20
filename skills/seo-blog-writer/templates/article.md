@@ -8,6 +8,9 @@ author_name: "{{AUTHOR_NAME}}"
 seo_title: "{{SEO_TITLE}}"            # ≤ seo_title_max
 seo_description: "{{SEO_DESCRIPTION}}" # seo_description_min–max
 status: draft
+funnel_stage: "{{STAGE}}"        # tofu | mofu | bofu | implementation | shareable
+cta_type: "{{CTA_TYPE}}"          # next_article | lead_magnet | soft_contact | quote_request
+pillar_primary: "{{PILLAR_PRIMARY}}"  # cluster pillar (เช่น /services/automation)
 # cover_image / og_image: ไม่ต้องใส่ — publisher set จากไฟล์รูปในโฟลเดอร์
 ---
 
@@ -44,4 +47,6 @@ status: draft
 
 ## สรุป
 
-{{สรุป + CTA → pillar/contact}}
+{{สรุป 2-3 ประโยค — เก็บประเด็นสำคัญ ไม่ขายตรง}}
+
+{{CTA_BLOCK — ใส่ block ตาม stage (ดู references/cta-blocks.md)}}

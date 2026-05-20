@@ -61,6 +61,28 @@ export function runGate({ frontmatter = {}, body = '', config, existingSlugs = [
     errors.push(`internal pillar link: ${pillarHits} < ${config.internal_links.min_pillar} (ต้องลิงก์ไป pillar อย่างน้อย ${config.internal_links.min_pillar})`);
   }
 
+  // primary pillar (funnel-aware) — บังคับ link ไป primary_pillar ทุกบทความ
+  const primaryPillar = config.internal_links.primary_pillar;
+  const primaryRule = config.internal_links.primary_pillar_rule || 'warn';
+  if (primaryPillar) {
+    const hasPrimary = internal.some((l) => l.href.includes(primaryPillar));
+    if (!hasPrimary) {
+      const msg = `internal link: ไม่มี link ไป primary pillar "${primaryPillar}"`;
+      if (primaryRule === 'block') errors.push(msg);
+      else warnings.push(msg);
+    }
+  }
+
+  // funnel_stage — ต้องมีและอยู่ใน stages ที่ allow
+  const stages = config.funnel?.stages || [];
+  if (stages.length) {
+    if (!fm.funnel_stage) {
+      warnings.push(`funnel_stage: ไม่ระบุ (ควรเป็นหนึ่งใน ${stages.join(', ')})`);
+    } else if (!stages.includes(fm.funnel_stage)) {
+      warnings.push(`funnel_stage: "${fm.funnel_stage}" ไม่อยู่ในรายการ (${stages.join(', ')})`);
+    }
+  }
+
   // word count (Thai)
   const wc = wordCount(body);
   if (wc < L.word_count_min) errors.push(`word count: ~${wc} คำ < ${L.word_count_min} (thin)`);
