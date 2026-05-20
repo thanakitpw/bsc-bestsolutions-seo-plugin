@@ -17,9 +17,10 @@ description: วาง content plan รายเดือนสำหรับ S
 ## Working Principles
 - **Capability banner** ก่อนเริ่ม
 - 🔒 **ถาม cadence (กี่บทความ) ก่อนเสมอ** — แม้ config มีค่าแล้วก็ต้อง AskUserQuestion ยืนยัน/override เดือนนี้ ห้ามคำนวณ slot เงียบจาก default
-- ทุก slot ผูก keyword + category (whitelist) + internal-link target (≥1 pillar)
+- ทุก slot ผูก keyword + category (whitelist) + internal-link target (≥1 pillar) + **stage** + **cta_type**
 - breaking/ด่วน = **add slot ไม่ swap** ของเดิม
 - ไม่ผลิตเกิน backlog ที่มี — ขาด → ชี้กลับ seo-blog-research
+- 🆕 **Funnel ratio guardrail** — เทียบ mix ของ plan กับ `config.funnel.target_ratio` (±7% tolerance). เกิน/ขาด → warn + แนะนำ rebalance (สลับ slot กับ backlog ตัวอื่นใน cluster เดียวกัน)
 
 ## Workflow
 1. **Banner**
@@ -28,8 +29,9 @@ description: วาง content plan รายเดือนสำหรับ S
 3. **cadence**: อ่าน `config.cadence` (mode+count) → AskUserQuestion ยืนยัน/override เดือนนี้ (preset รายเดือน12 / สัปดาห์3 / วันละ1 / กำหนดเอง)
 4. **คำนวณ slot/เดือน**: monthly → `count` · weekly → `round(count*30/7)` · daily → `count*30` (ปัดตามจำนวนวันจริงของเดือนได้)
 5. **จัดสัดส่วน pillar-cluster**: กระจาย topic ตาม pillar (อ้าง references)
-6. **map slot**: แต่ละ slot = {วันที่, research file/keyword, category, internal-link targets ≥1 pillar}
-7. **เขียน** `plans/<YYYY-MM>-plan.md` จาก template ด้วย Write tool
+6. **map slot**: แต่ละ slot = {วันที่, research file/keyword, category, internal-link targets ≥1 pillar, **stage**, **cta_type**}
+6b. **🆕 Funnel guardrail**: รวบ slot ที่ map แล้วเป็น JSON `{items:[{stage,...}], target: config.funnel.target_ratio}` → `node ${CLAUDE_PLUGIN_ROOT}/shared/scripts/lib/funnel.mjs` (pipe JSON เข้า stdin). อ่าน `warnings` + `hints.lowest/highest` → ถ้ามี warn = แสดงให้ผู้ใช้ + เสนอสลับ slot กับ backlog (เช่น "MOFU ขาด, BOFU เกิน — สลับ slot #3 จาก BOFU เป็น MOFU 'X vs Y' ไหม?") ผ่าน AskUserQuestion. ผู้ใช้ตอบแล้วค่อย finalize
+7. **เขียน** `plans/<YYYY-MM>-plan.md` จาก template ด้วย Write tool (เติม `funnel mix` block จากผล guardrail)
 8. **มาร์ค backlog**: แถวใน `research/_backlog.md` ที่ลง slot แล้ว → เปลี่ยน `status` เป็น `planned` (Edit tool) กันหยิบซ้ำเดือนหน้า
 9. ปิดท้าย `🔜 Next: run seo-blog-writer`
 
@@ -42,6 +44,7 @@ description: วาง content plan รายเดือนสำหรับ S
 | script | step |
 |---|---|
 | `lib/env-check.mjs --banner` | 1 |
+| `lib/funnel.mjs` (stdin JSON) | 6b — ratio guardrail |
 
 ## Edge Cases
 - backlog < slot → เติมเท่าที่มี + เตือนให้ research เพิ่ม

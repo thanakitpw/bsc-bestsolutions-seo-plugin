@@ -1,11 +1,13 @@
 // Site-readiness + blog-content auditor. Reuses runGate (no rule duplication).
 // Report-only: always exit 0. The skill decides how to act on P0/P1/P2.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import matter from 'gray-matter';
 import { loadConfig } from './lib/config.mjs';
 import { head, getText } from './lib/http.mjs';
 import { runGate } from './seo-gate.mjs';
 import { listSlugs } from './publish.mjs';
+import { countByStage, ratioCheck, rebalanceHints } from './lib/funnel.mjs';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -92,11 +94,32 @@ export async function contentAudit(config) {
   const max = config.audit.crawl_max;
   const sample = rows.slice(0, max);
 
+  // primary pillar authority — นับว่ามีกี่หน้าที่มี internal link ไป primary_pillar
+  const primaryPillar = config.internal_links?.primary_pillar || '';
+  let pillarInboundCount = 0;
+  let pagesCrawled = 0;
+
   for (const { slug, title_th } of sample) {
     const url = joinUrl(base, config.site.article_path_prefix + slug);
     const pg = await getText(url);
     if (!pg.ok) { findings.push({ sev: 'P1', area: 'crawl', msg: `${url} → ${pg.status}` }); continue; }
+    pagesCrawled++;
     if (!articleJsonLd(pg.text)) findings.push({ sev: 'P2', area: 'schema', msg: `${slug}: JSON-LD Article หาย` });
+    if (primaryPillar && new RegExp(`href=["'][^"']*${primaryPillar.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i').test(pg.text)) {
+      pillarInboundCount++;
+    }
+  }
+
+  // pillar authority threshold: 60% ของหน้าที่ crawl ได้ ต้อง link มา primary_pillar
+  if (primaryPillar && pagesCrawled > 0) {
+    const ratio = pillarInboundCount / pagesCrawled;
+    if (ratio < 0.6) {
+      findings.push({
+        sev: 'P1',
+        area: 'pillar-authority',
+        msg: `inbound link มา ${primaryPillar}: ${pillarInboundCount}/${pagesCrawled} (${(ratio * 100).toFixed(0)}%, target ≥60%) — บทความเก่าหลายตัวไม่ได้ส่ง authority กลับ pillar`,
+      });
+    }
   }
 
   // Corpus-level cannibalization via title similarity (reuse runGate machinery).
@@ -116,10 +139,57 @@ export async function contentAudit(config) {
   return findings;
 }
 
+// อ่าน frontmatter ของบทความที่อยู่ใน articles/<NN>-<slug>/<NN>-<slug>.md
+export function readLocalArticleFrontmatters(cwd = process.cwd()) {
+  const dir = resolve(cwd, 'articles');
+  if (!existsSync(dir)) return [];
+  const out = [];
+  for (const entry of readdirSync(dir)) {
+    const full = resolve(dir, entry);
+    if (!statSync(full).isDirectory()) continue;
+    // หาไฟล์ .md ตัวแรกที่ไม่ใช่ prompts.md / fb.md
+    for (const f of readdirSync(full)) {
+      if (!f.endsWith('.md')) continue;
+      if (/^(prompts|fb)\.md$/i.test(f)) continue;
+      try {
+        const { data } = matter(readFileSync(resolve(full, f), 'utf8'));
+        out.push({ folder: entry, file: f, ...data });
+      } catch { /* skip malformed */ }
+      break;
+    }
+  }
+  return out;
+}
+
+export function funnelCoverage(config, cwd = process.cwd()) {
+  const target = config.funnel?.target_ratio || {};
+  if (Object.keys(target).length === 0) return [];
+  const articles = readLocalArticleFrontmatters(cwd);
+  if (articles.length === 0) return [];
+  const counts = countByStage(articles);
+  const r = ratioCheck(counts, target, 0.07);
+  const hints = rebalanceHints(r.deltas);
+  const findings = [];
+  if (r.warnings.length) {
+    const detail = r.warnings.join('; ');
+    const hint = hints.lowest ? ` แนะนำเพิ่ม ${hints.lowest}` : '';
+    findings.push({ sev: 'P1', area: 'funnel-coverage', msg: `funnel mix เพี้ยน (${articles.length} บทความ): ${detail}.${hint}` });
+  }
+  // ขาดทั้ง stage = P1 หนัก
+  const missing = Object.keys(target).filter((s) => !counts[s] || counts[s] === 0);
+  if (missing.length) {
+    findings.push({ sev: 'P1', area: 'funnel-coverage', msg: `ยังไม่มีบทความ stage: ${missing.join(', ')}` });
+  }
+  return findings;
+}
+
 export async function audit(config, { mode = 'all' } = {}) {
   const out = [];
   if (mode === 'all' || mode === 'readiness') out.push(...await readiness(config));
-  if (mode === 'all' || mode === 'content') out.push(...await contentAudit(config));
+  if (mode === 'all' || mode === 'content') {
+    out.push(...await contentAudit(config));
+    out.push(...funnelCoverage(config));
+  }
   return out;
 }
 

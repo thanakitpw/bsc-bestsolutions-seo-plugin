@@ -22,6 +22,8 @@ description: ตรวจ SEO ก่อนเริ่ม research — site-read
 - P1/P2 = สรุปให้เห็น ไม่ขวาง flow
 - ไม่มี PSI key → ข้าม CWV + warn (ไม่ถือเป็น fail)
 - reuse `runGate` (กฎเดียวกับ writer/publisher — ไม่มีกฎซ้อน)
+- 🆕 **funnel coverage** — เทียบ stage mix ของบทความใน `articles/<NN>-<slug>/` กับ `config.funnel.target_ratio` (±7%) → report P1 ถ้าเพี้ยน หรือมี stage ที่ขาดเลย
+- 🆕 **pillar authority** — crawl บทความ published แล้วนับว่ามีกี่หน้าที่ link มา `config.internal_links.primary_pillar` → report P1 ถ้า inbound coverage < 60%
 
 ## Workflow
 1. **Banner**: `node ${CLAUDE_PLUGIN_ROOT}/shared/scripts/lib/env-check.mjs --banner`. Supabase ขาด → หยุด ชี้ไป setup
