@@ -19,6 +19,7 @@ setup → audit → research → plan → writer → image-prompt → (ใส่
 | seo-blog-publisher | gate (block) → upload รูป Storage → upsert Supabase |
 | seo-blog-fb-post | แคปชั่น FB teaser + ลิงก์อ่านต่อ → fb.md |
 | seo-blog-cta-refresh | อัปเดต CTA + funnel_stage + primary_pillar link ของบทความเก่า |
+| seo-notion-sync | sync state ขึ้น Notion "SEO Blog" database + pull change กลับ + update รายตัว (ใช้ Notion MCP) |
 
 ผู้ใช้วางไฟล์รูป (`cover.png`/`og.png`/`01.png`..) ลงโฟลเดอร์บทความเอง ระหว่าง image-prompt → publisher
 

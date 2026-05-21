@@ -112,6 +112,14 @@ const schema = z.object({
     sample: z.string().default(''),
     style_notes_path: z.string().default('voice/style-notes.md'),
   }).default({}),
+  notion: z.object({
+    enabled: z.boolean().default(false),
+    database_id: z.string().default(''),
+    database_url: z.string().default(''),
+    auto_sync: z.enum(['ask', 'always', 'never']).default('ask'),
+    cluster_to_pillar: z.record(z.string(), z.string()).default({}),
+    status_map: z.record(z.string(), z.string()).default({}),
+  }).default({}),
   gsc: z.object({ property: z.string().default('') }).default({}),
   cannibalization: z.object({
     enabled: z.boolean().default(true),

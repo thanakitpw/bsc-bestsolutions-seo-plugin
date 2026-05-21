@@ -112,6 +112,29 @@ voice:
   sample: "ผู้เขียนโฟกัสที่ผลลัพธ์จริงของธุรกิจ ไม่ใช่แค่ตัวเลขสวยๆ บนรายงาน — ทุกแคมเปญต้องวัดผลได้และต่อยอดได้จริง"
   style_notes_path: "voice/style-notes.md"
 
+notion:
+  enabled: true
+  database_id: "31cd654d-59e1-8024-8bee-000b563c8f69"   # SEO Blog data source ใน Calendar database
+  database_url: "https://www.notion.so/bestsolutions/Content-Calendar-5df2d251f90d4100bc787a44659006f6"
+  auto_sync: ask                 # ask | always | never  — ถามทุกครั้ง / sync auto / ไม่ sync เลย
+  cluster_to_pillar:             # mapping Cluster (Notion) → pillar (plugin)
+    "AI & Automation": "/services/automation"
+    "SEO": "/services/seo"
+    "Facebook & Google Ads": "/services/paid-ads"
+    "Web Development": "/services/web-design"
+    "Social Media": "/services/social-media"
+    "Content Marketing": "/services/production"
+    "Digital Marketing": ""      # multi/general — ไม่ map pillar ตรง
+    "Case Study": ""              # flag — pillar ตาม content จริง
+  status_map:                    # tracking event → Notion Status
+    research: "Backlog"
+    skipped: "Skip"
+    planned: "Planned"
+    writing: "Writing"
+    image_prompt: "Image Prompt"
+    ready: "Ready"
+    published: "Published"
+
 gsc:
   property: ""                 # phase หลัง
 

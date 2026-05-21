@@ -36,6 +36,7 @@ description: วาง content plan รายเดือนสำหรับ S
 8b. **🆕 Log ทุก slot ลง `tracking/keywords.jsonl`**: pipe JSON event ทีละ slot:
    `{"event":"planned","keyword":"<kw>","slug":"<slug>","plan_month":"<YYYY-MM>","stage":"<stage>","cta_type":"<type>"}`
    ผ่าน `node ${CLAUDE_PLUGIN_ROOT}/shared/scripts/lib/tracking.mjs`
+8c. **🆕 Notion sync** (ถ้า `config.notion.enabled` + `auto_sync ≠ never`): update Status เป็น `Planned` + Publish Date ของ slot — invoke seo-notion-sync (push mode, scope=planned-this-month)
 9. ปิดท้าย `🔜 Next: run seo-blog-writer`
 
 ## Templates

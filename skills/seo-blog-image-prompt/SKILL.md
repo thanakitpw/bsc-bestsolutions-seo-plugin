@@ -31,6 +31,7 @@ description: คิด prompt รูปสำหรับบทความท�
    - filename, ใช้ที่ไหน (cover/og/section), prompt (+brand), alt_th, ขนาดจริง
 6. **save** `articles/<NN>-<slug>/prompts.md` ด้วย Write tool
 7. แจ้งผู้ใช้: วางไฟล์รูปชื่อตรง `prompts.md` ลงโฟลเดอร์เดียวกัน แล้วค่อย publish
+7b. **🆕 Notion sync** (ถ้า `config.notion.enabled` + `auto_sync ≠ never`): update Status เป็น `Image Prompt` — invoke seo-notion-sync (single slug)
 8. ปิดท้าย `🔜 Next: เอารูปใส่โฟลเดอร์ → run seo-blog-publisher`
 
 ## Templates

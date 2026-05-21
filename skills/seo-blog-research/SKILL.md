@@ -38,6 +38,10 @@ description: หา topic ideas สำหรับ SEO blog — DataForSEO (sear
    - topic ปกติ → `{"event":"research","keyword":"<kw>","stage":"<stage>","volume":<n>,"intent":"<i>","pillar":"<p>","source":"<dataforseo|websearch>","cta_type":"<type>"}`
    - ผู้ใช้ปัดทิ้ง → `{"event":"skipped","keyword":"<kw>","reason":"<short>"}`
 9. **บันทึกที่เลือก**: เขียน `research/<date>-<slug>.md` (โครงใน references) เฉพาะ topic ที่เลือก
+9b. **🆕 Notion sync** (ถ้า `config.notion.enabled`): ตาม `config.notion.auto_sync`:
+   - `ask` → AskUserQuestion "sync N keyword ใหม่ขึ้น Notion ไหม?"
+   - `always` → invoke seo-notion-sync ทันที (push mode, scope=ใหม่ทั้งหมด)
+   - `never` → ข้าม
 10. ปิดท้าย `🔜 Next: run seo-blog-plan`
 
 ## Templates

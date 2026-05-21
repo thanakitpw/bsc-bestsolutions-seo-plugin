@@ -144,6 +144,31 @@ gate จะ error ถ้าน้อยกว่า min, warn ถ้าเกิ
 
 ---
 
+## 🆕 Notion sync
+
+ทุก state ใน pipeline → sync ขึ้น Notion "SEO Blog" database อัตโนมัติ (mode = `ask` ถามทุกครั้ง, `always` = ทำเอง, `never` = ปิด)
+
+| Skill จบ | → Notion Status |
+|---|---|
+| research | Backlog |
+| plan | Planned |
+| writer | Writing |
+| image-prompt | Image Prompt |
+| (ใส่ไฟล์รูปครบ) | Ready |
+| publisher | Published + URL + Publish Date |
+| skipped จาก research | Skip |
+
+### คำสั่งที่ใช้บ่อย
+```
+sync notion                                    # push ทั้งหมด
+เปลี่ยน status <slug> เป็น Published          # update รายตัว
+เพิ่ม note ใน <slug>: ต้องแก้ headline         # comment
+```
+
+🔗 [Content Calendar — SEO Blog](https://www.notion.so/bestsolutions/Content-Calendar-5df2d251f90d4100bc787a44659006f6)
+
+---
+
 ## 🆕 Tracking log
 
 ทุก keyword ที่ผ่าน pipeline → log ลง `tracking/keywords.jsonl` อัตโนมัติ (append-only):

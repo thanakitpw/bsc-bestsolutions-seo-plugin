@@ -46,6 +46,7 @@ description: Publish บทความลง Supabase ตรง (service-role u
    - `plans/<เดือน>-plan.md`: slot ของ slug นี้ → `status: done` (ถ้ามี plan)
 6b. **🆕 Log published event**: pipe JSON เข้า `node ${CLAUDE_PLUGIN_ROOT}/shared/scripts/lib/tracking.mjs`:
    `{"event":"published","keyword":"<kw จาก frontmatter หรือ research>","slug":"<slug>","url":"<base_url + article_path_prefix + slug>","stage":"<funnel_stage>","cta_type":"<cta_type>","published_at":"<ISO>"}`
+6c. **🆕 Notion sync** (ถ้า `config.notion.enabled` + `auto_sync ≠ never`): update Status=`Published` + URL + Publish Date + Word Count — invoke seo-notion-sync (single slug). โหมด `always` = sync ทันที, `ask` = AskUserQuestion
 7. **verify**: แนะนำเช็ค row + รูปใน Storage + บทความขึ้น sitemap/route
 8. ปิดท้าย `🔜 Next: run seo-blog-fb-post` (ทำแคปชั่นแชร์ FB) → แล้ว `seo-blog-audit` (loop รอบถัดไป)
 

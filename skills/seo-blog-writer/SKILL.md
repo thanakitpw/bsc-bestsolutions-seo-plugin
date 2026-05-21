@@ -51,6 +51,7 @@ description: เขียนบทความ SEO ภาษาไทยจา�
 9. **pre-gate**: `node ${CLAUDE_PLUGIN_ROOT}/shared/scripts/seo-gate.mjs articles/<NN>-<slug>/<NN>-<slug>.md --warn`
 10. **loop แก้** จน error = 0 (warning โดยเฉพาะ `voice:` พิจารณาแก้)
 11. **review + feedback loop**: ให้ผู้ใช้รีวิวโทน → ถ้าผู้ใช้แก้/ติงเรื่องเสียง → append บรรทัดลง `voice/style-notes.md` ด้วย Edit tool (`- [วันที่] <ผิด> → <แก้เป็น> (slug)`) เพื่อรอบหน้าเรียนรู้
+11b. **🆕 Notion sync** (ถ้า `config.notion.enabled` + `auto_sync ≠ never`): update Status เป็น `Writing` + Word Count + Stage/CTA Type (จาก frontmatter) — invoke seo-notion-sync (single slug)
 12. ปิดท้าย `🔜 Next: run seo-blog-image-prompt`
 
 ## Templates
